@@ -1,0 +1,6 @@
+@Api_Aincrad_HostAddress = http://localhost:5090
+
+GET {{Api_Aincrad_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
