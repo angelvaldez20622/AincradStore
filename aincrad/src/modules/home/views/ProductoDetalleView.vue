@@ -86,18 +86,23 @@ watch(() => route.params.id, cargar, { immediate: true })
 </script>
 
 <template>
-  <main class="page">
+  <main class="pagina">
     <RouterLink class="volver" :to="{ name: 'home' }">← Volver a la tienda</RouterLink>
 
-    <p v-if="cargando" class="aviso">Cargando producto…</p>
+    <div v-if="cargando" class="detalle" role="status" aria-label="Cargando producto">
+      <div class="skeleton sk-detalle"></div>
+      <div class="skeleton sk-detalle"></div>
+    </div>
     <p v-else-if="error" class="aviso error" role="alert">{{ error }}</p>
 
     <template v-else>
       <article class="detalle">
-        <div class="galeria-bloque">
+        <div class="galeria-bloque anim-fade">
           <div class="galeria">
             <img
               v-if="imagenes.length"
+              :key="imagenActiva"
+              class="anim-fade"
               :src="imagenOptimizada(imagenes[imagenActiva], 900)"
               :alt="producto.nombre"
             />
@@ -128,12 +133,12 @@ watch(() => route.params.id, cargar, { immediate: true })
           </div>
         </div>
 
-        <div class="info">
+        <div class="info anim-subir">
           <span class="badge" :class="producto.condicion.toLowerCase()">{{ producto.condicion }}</span>
           <h1>{{ producto.nombre }}</h1>
           <div class="valoracion">
             <Estrellas :valor="producto.calificacionPromedio" :total="producto.totalResenas" />
-            <button type="button" class="ver-resenas" @click="irAResenas">Ver opiniones</button>
+            <button type="button" class="ver-resenas btn-texto cyan" @click="irAResenas">Ver opiniones</button>
             <span class="vendidos">{{ producto.ventas }} {{ producto.ventas === 1 ? 'vendido' : 'vendidos' }}</span>
           </div>
           <p v-if="producto.plataformas" class="plataformas">Disponible para: {{ producto.plataformas }}</p>
@@ -155,25 +160,25 @@ watch(() => route.params.id, cargar, { immediate: true })
               <span>{{ cantidad }}</span>
               <button type="button" aria-label="Agregar uno" :disabled="agotado || cantidad >= producto.stock" @click="cambiarCantidad(1)">+</button>
             </div>
-            <button type="button" class="btn" :disabled="agotado" @click="carrito.agregar(producto, cantidad)">
+            <button type="button" class="btn-lima btn-bloque btn-grande" :disabled="agotado" @click="carrito.agregar(producto, cantidad)">
               {{ agotado ? 'Agotado' : 'Agregar al carrito' }}
             </button>
           </div>
 
           <section class="bloque">
-            <h2>Descripción</h2>
+            <h2 class="etiqueta-seccion">Descripción</h2>
             <p>{{ producto.descripcion }}</p>
           </section>
 
           <section v-if="caracteristicas.length" class="bloque">
-            <h2>Características</h2>
+            <h2 class="etiqueta-seccion">Características</h2>
             <ul>
               <li v-for="c in caracteristicas" :key="c">{{ c }}</li>
             </ul>
           </section>
 
           <section class="bloque">
-            <h2>Ficha técnica</h2>
+            <h2 class="etiqueta-seccion">Ficha técnica</h2>
             <dl class="ficha">
               <dt>Condición</dt>
               <dd>{{ producto.condicion }}</dd>
@@ -197,7 +202,13 @@ watch(() => route.params.id, cargar, { immediate: true })
       <section v-if="relacionados.length" class="relacionados">
         <h2>Más en {{ producto.categoria }}</h2>
         <div class="grid">
-          <ProductCard v-for="p in relacionados" :key="p.id" :producto="p" @agregar="carrito.agregar($event)" />
+          <ProductCard
+            v-for="(p, i) in relacionados"
+            :key="p.id"
+            :producto="p"
+            :indice="i"
+            @agregar="carrito.agregar($event)"
+          />
         </div>
       </section>
     </template>
@@ -205,41 +216,15 @@ watch(() => route.params.id, cargar, { immediate: true })
 </template>
 
 <style scoped>
-.page {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px 20px 64px;
-}
-.volver {
-  display: inline-block;
-  margin-bottom: 20px;
-  color: var(--muted);
-  font-size: 13.5px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.volver:hover {
-  color: var(--text);
-}
-
-.aviso {
-  margin: 0 0 16px;
-  color: var(--muted);
-  font-size: 14px;
-}
-.aviso.error {
-  color: #fca5a5;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-radius: 10px;
-  padding: 12px 14px;
-}
-
 .detalle {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   gap: 40px;
   align-items: start;
+}
+.sk-detalle {
+  height: 420px;
+  border-radius: 20px;
 }
 
 .galeria {
@@ -273,6 +258,7 @@ watch(() => route.params.id, cargar, { immediate: true })
   font-weight: 700;
   padding: 4px 12px;
   border-radius: 999px;
+  animation: latido 2s ease-in-out infinite;
 }
 
 .miniaturas {
@@ -289,13 +275,13 @@ watch(() => route.params.id, cargar, { immediate: true })
   background: var(--surface);
   border: 2px solid var(--line);
   border-radius: 10px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.miniaturas button:hover {
+  transform: translateY(-3px);
 }
 .miniaturas button.activa {
   border-color: var(--lime);
-}
-.miniaturas button:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
 }
 .miniaturas img {
   width: 100%;
@@ -304,30 +290,7 @@ watch(() => route.params.id, cargar, { immediate: true })
 }
 
 .badge {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid transparent;
   margin-bottom: 12px;
-}
-.badge.original {
-  color: #5eead4;
-  background: rgba(20, 184, 166, 0.14);
-  border-color: rgba(20, 184, 166, 0.35);
-}
-.badge.reconstruido {
-  color: #fbbf24;
-  background: rgba(245, 158, 11, 0.14);
-  border-color: rgba(245, 158, 11, 0.35);
-}
-.badge.nuevo {
-  color: #7dd3fc;
-  background: rgba(56, 189, 248, 0.14);
-  border-color: rgba(56, 189, 248, 0.35);
 }
 
 h1 {
@@ -393,6 +356,13 @@ h1 {
   background: var(--surface-2);
   color: var(--text);
   font-size: 18px;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.cantidad button:hover:not(:disabled) {
+  background: var(--line);
+}
+.cantidad button:active:not(:disabled) {
+  transform: scale(0.9);
 }
 .cantidad button:disabled {
   opacity: 0.4;
@@ -403,54 +373,11 @@ h1 {
   text-align: center;
   font-weight: 700;
 }
-.btn {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  border: 0;
-  border-radius: 10px;
-  padding: 10px 14px;
-  font-weight: 700;
-  font-size: 13.5px;
-  color: var(--lime-ink);
-  background: var(--lime);
-  transition: filter 0.15s ease, transform 0.15s ease, box-shadow 0.2s ease;
-}
-.btn:hover:not(:disabled) {
-  filter: brightness(1.08);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(200, 242, 90, 0.35);
-}
-.btn:active:not(:disabled) {
-  transform: scale(0.97);
-}
-.btn:disabled {
-  background: #2a3652;
-  color: #7f8bab;
-  cursor: not-allowed;
-}
-.btn:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
-}
-.cantidad button:focus-visible,
-.volver:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
-}
 
 .bloque {
   padding-top: 18px;
   margin-top: 18px;
   border-top: 1px solid var(--line);
-}
-.bloque h2 {
-  margin: 0 0 10px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cyan);
 }
 .bloque p {
   margin: 0;
@@ -494,15 +421,6 @@ h1 {
   gap: 18px;
 }
 
-@media (max-width: 760px) {
-  .detalle {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-  .galeria {
-    min-height: 260px;
-  }
-}
 .valoracion {
   display: flex;
   align-items: center;
@@ -512,17 +430,19 @@ h1 {
   font-size: 13.5px;
 }
 .ver-resenas {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  color: var(--cyan);
   font-size: 13.5px;
-  cursor: pointer;
-}
-.ver-resenas:hover {
-  text-decoration: underline;
 }
 .vendidos {
   color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .detalle {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .galeria {
+    min-height: 260px;
+  }
 }
 </style>

@@ -46,17 +46,17 @@ onMounted(async () => {
 </script>
 
 <template>
-  <main class="page">
-    <h1>Ser socio</h1>
+  <main class="pagina ancho-640">
+    <h1 class="titulo-pagina">Ser socio</h1>
 
     <p v-if="cargando" class="aviso">Cargando…</p>
 
-    <section v-else-if="esSocio" class="tarjeta">
+    <section v-else-if="esSocio" class="caja-lg anim-fade">
       <p><strong>¡Ya eres {{ auth.rolEtiqueta.toLowerCase() }}!</strong></p>
       <p class="texto">Tu cuenta ya tiene permisos para publicar artículos en la tienda.</p>
     </section>
 
-    <section v-else-if="pendiente" class="tarjeta">
+    <section v-else-if="pendiente" class="caja-lg anim-fade">
       <p><strong>Tu solicitud está en revisión</strong></p>
       <p class="texto">
         La enviaste el {{ fecha(solicitud!.fechaSolicitud) }}. Cuando un administrador la revise,
@@ -64,7 +64,7 @@ onMounted(async () => {
       </p>
     </section>
 
-    <section v-else class="tarjeta">
+    <section v-else class="caja-lg anim-fade">
       <p class="texto">
         Como socio puedes publicar tus propios artículos en la tienda. Cuéntanos qué te gustaría
         vender y un administrador revisará tu solicitud.
@@ -74,13 +74,13 @@ onMounted(async () => {
         Tu solicitud anterior no fue aprobada. Puedes enviar una nueva.
       </p>
 
-      <form @submit.prevent="enviar" novalidate>
+      <form class="form-col" novalidate @submit.prevent="enviar">
         <label>
           ¿Qué te gustaría vender?
           <textarea v-model="motivo" rows="5" maxlength="500"></textarea>
         </label>
         <p v-if="error" class="aviso error" role="alert">{{ error }}</p>
-        <button type="submit" class="btn" :disabled="enviando">
+        <button type="submit" class="btn-lima btn-bloque btn-grande" :disabled="enviando">
           {{ enviando ? 'Enviando…' : 'Enviar solicitud' }}
         </button>
       </form>
@@ -89,81 +89,14 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.page {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 28px 20px 64px;
-}
-h1 {
-  margin: 0 0 20px;
-  font-family: var(--font-display);
-  font-size: clamp(26px, 3.5vw, 34px);
-}
-.tarjeta {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 24px;
-}
-.tarjeta p {
+.caja-lg p {
   margin: 0 0 8px;
 }
 .texto {
   color: var(--muted);
   font-size: 14.5px;
 }
-.aviso {
-  color: var(--muted);
-  font-size: 14px;
-}
-.aviso.error {
-  color: #fca5a5;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-radius: 10px;
-  padding: 10px 12px;
-}
 form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
   margin-top: 16px;
-}
-label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--muted);
-}
-textarea {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 10px 12px;
-  color: var(--text);
-  font: inherit;
-  resize: vertical;
-  outline: none;
-}
-textarea:focus {
-  border-color: var(--violet);
-}
-.btn {
-  border: 0;
-  border-radius: 10px;
-  padding: 12px;
-  font-weight: 700;
-  background: var(--lime);
-  color: var(--lime-ink);
-}
-.btn:disabled {
-  background: #2a3652;
-  color: #7f8bab;
-  cursor: wait;
-}
-.btn:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
 }
 </style>

@@ -44,8 +44,8 @@ onMounted(cargar)
 </script>
 
 <template>
-  <main class="page">
-    <h1>Solicitudes de socio</h1>
+  <main class="pagina ancho-800">
+    <h1 class="titulo-pagina">Solicitudes de socio</h1>
 
     <nav class="tabs" aria-label="Filtro">
       <button type="button" class="tab" :class="{ active: filtro === 'pendiente' }" @click="cambiarFiltro('pendiente')">
@@ -62,8 +62,8 @@ onMounted(cargar)
       {{ filtro === 'pendiente' ? 'No hay solicitudes pendientes.' : 'Aún no hay solicitudes.' }}
     </p>
 
-    <ul v-else class="lista">
-      <li v-for="s in solicitudes" :key="s.id" class="item">
+    <ul v-else class="lista-limpia">
+      <li v-for="(s, i) in solicitudes" :key="s.id" class="item caja tarjeta-viva anim-subir" :style="{ '--i': i }">
         <div class="cabecera">
           <div>
             <strong>{{ s.nombre }}</strong>
@@ -75,10 +75,10 @@ onMounted(cargar)
         <p class="fecha">Enviada el {{ fecha(s.fechaSolicitud) }}</p>
 
         <div v-if="s.estado === 'pendiente'" class="acciones">
-          <button type="button" class="aprobar" :disabled="procesando === s.id" @click="resolver(s.id, true)">
+          <button type="button" class="btn-lima" :disabled="procesando === s.id" @click="resolver(s.id, true)">
             Aprobar
           </button>
-          <button type="button" class="rechazar" :disabled="procesando === s.id" @click="resolver(s.id, false)">
+          <button type="button" class="btn-peligro" :disabled="procesando === s.id" @click="resolver(s.id, false)">
             Rechazar
           </button>
         </div>
@@ -88,62 +88,6 @@ onMounted(cargar)
 </template>
 
 <style scoped>
-.page {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 28px 20px 64px;
-}
-h1 {
-  margin: 0 0 20px;
-  font-family: var(--font-display);
-  font-size: clamp(26px, 3.5vw, 34px);
-}
-.tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-.tab {
-  background: transparent;
-  color: var(--muted);
-  border: 0;
-  border-radius: 999px;
-  padding: 7px 16px;
-  font-size: 13.5px;
-  font-weight: 600;
-}
-.tab:hover {
-  color: var(--text);
-}
-.tab.active {
-  background: var(--lime);
-  color: var(--lime-ink);
-}
-.aviso {
-  color: var(--muted);
-  font-size: 14px;
-}
-.aviso.error {
-  color: #fca5a5;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-radius: 10px;
-  padding: 10px 12px;
-}
-.lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.item {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 18px;
-}
 .cabecera {
   display: flex;
   justify-content: space-between;
@@ -194,30 +138,5 @@ h1 {
   display: flex;
   gap: 10px;
   margin-top: 14px;
-}
-.acciones button {
-  border-radius: 10px;
-  padding: 9px 18px;
-  font-weight: 700;
-  font-size: 13.5px;
-}
-.aprobar {
-  border: 0;
-  background: var(--lime);
-  color: var(--lime-ink);
-}
-.rechazar {
-  background: transparent;
-  color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.4);
-}
-.acciones button:disabled {
-  opacity: 0.5;
-  cursor: wait;
-}
-.tab:focus-visible,
-.acciones button:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
 }
 </style>

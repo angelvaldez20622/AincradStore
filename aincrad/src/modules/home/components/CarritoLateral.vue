@@ -36,7 +36,7 @@ onUnmounted(() => window.removeEventListener('keydown', alTeclear))
   <aside class="panel" :class="{ abierto: carrito.abierto }" role="dialog" aria-label="Carrito de compras" :aria-hidden="!carrito.abierto">
     <header class="cabecera">
       <h2>Tu carrito <span v-if="carrito.total">({{ carrito.total }})</span></h2>
-      <button type="button" class="cerrar" aria-label="Cerrar carrito" @click="carrito.cerrar()">✕</button>
+      <button type="button" class="btn-cerrar" aria-label="Cerrar carrito" @click="carrito.cerrar()">✕</button>
     </header>
 
     <AvisosCarrito />
@@ -56,7 +56,7 @@ onUnmounted(() => window.removeEventListener('keydown', alTeclear))
       </div>
 
       <ul class="lista">
-        <li v-for="item in carrito.items" :key="item.producto.id" class="item">
+        <li v-for="(item, i) in carrito.items" :key="item.producto.id" class="item anim-lado" :style="{ '--i': i }">
           <div class="info">
             <strong>{{ item.producto.nombre }}</strong>
             <span class="chico">{{ item.producto.condicion }}</span>
@@ -77,7 +77,7 @@ onUnmounted(() => window.removeEventListener('keydown', alTeclear))
               +
             </button>
           </div>
-          <button type="button" class="quitar" @click="carrito.quitar(item.producto.id)">Quitar</button>
+          <button type="button" class="quitar btn-texto peligro" @click="carrito.quitar(item.producto.id)">Quitar</button>
         </li>
       </ul>
 
@@ -86,8 +86,8 @@ onUnmounted(() => window.removeEventListener('keydown', alTeclear))
           <span>Subtotal (IVA incluido)</span>
           <strong>{{ mxn.format(carrito.subtotal) }}</strong>
         </div>
-        <button type="button" class="pagar" @click="irACheckout">Continuar con la compra</button>
-        <button type="button" class="vaciar" @click="carrito.vaciar()">Vaciar carrito</button>
+        <button type="button" class="btn-lima btn-bloque btn-grande" @click="irACheckout">Continuar con la compra</button>
+        <button type="button" class="btn-texto" @click="carrito.vaciar()">Vaciar carrito</button>
       </footer>
     </template>
   </aside>
@@ -99,6 +99,7 @@ onUnmounted(() => window.removeEventListener('keydown', alTeclear))
   inset: 0;
   background: rgba(3, 6, 14, 0.6);
   z-index: 20;
+  animation: aparecer 0.2s ease;
 }
 .panel {
   position: fixed;
@@ -113,11 +114,12 @@ onUnmounted(() => window.removeEventListener('keydown', alTeclear))
   z-index: 30;
   transform: translateX(100%);
   visibility: hidden;
-  transition: transform 0.25s ease, visibility 0.25s;
+  transition: transform 0.3s ease, visibility 0.3s;
 }
 .panel.abierto {
   transform: translateX(0);
   visibility: visible;
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.4);
 }
 
 .cabecera {
@@ -132,22 +134,9 @@ onUnmounted(() => window.removeEventListener('keydown', alTeclear))
   font-family: var(--font-display);
   font-size: 20px;
 }
-.cerrar {
-  background: transparent;
-  border: 0;
-  color: var(--muted);
-  font-size: 18px;
-  padding: 4px 8px;
-  border-radius: 8px;
-}
-.cerrar:hover {
-  color: var(--text);
-}
 
 .vacio {
   padding: 40px 20px;
-  text-align: center;
-  color: var(--muted);
 }
 .chico {
   font-size: 12px;
@@ -174,7 +163,7 @@ onUnmounted(() => window.removeEventListener('keydown', alTeclear))
   display: block;
   height: 100%;
   background: var(--lime);
-  transition: width 0.3s ease;
+  transition: width 0.4s ease;
 }
 
 .lista {
@@ -218,6 +207,13 @@ onUnmounted(() => window.removeEventListener('keydown', alTeclear))
   border: 1px solid var(--line);
   background: var(--surface-2);
   color: var(--text);
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+.cantidad button:hover:not(:disabled) {
+  border-color: var(--lime);
+}
+.cantidad button:active:not(:disabled) {
+  transform: scale(0.9);
 }
 .cantidad button:disabled {
   opacity: 0.4;
@@ -226,11 +222,7 @@ onUnmounted(() => window.removeEventListener('keydown', alTeclear))
 .quitar {
   grid-column: 1 / -1;
   justify-self: start;
-  background: transparent;
-  border: 0;
-  padding: 0;
   font-size: 12px;
-  color: #fca5a5;
 }
 
 .pie {
@@ -248,26 +240,5 @@ onUnmounted(() => window.removeEventListener('keydown', alTeclear))
 }
 .subtotal strong {
   font-size: 22px;
-}
-.pagar {
-  border: 0;
-  border-radius: 10px;
-  padding: 12px;
-  font-weight: 700;
-  background: var(--lime);
-  color: var(--lime-ink);
-}
-.vaciar {
-  background: transparent;
-  border: 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-.vaciar:hover {
-  color: var(--text);
-}
-button:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
 }
 </style>

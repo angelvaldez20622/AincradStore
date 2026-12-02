@@ -118,10 +118,10 @@ onMounted(cargar)
       </div>
 
       <!-- Formulario según el estado de la persona -->
-      <div class="formulario">
+      <div class="formulario caja">
         <template v-if="!auth.autenticado">
           <p>Inicia sesión para calificar los productos que compraste.</p>
-          <button type="button" class="btn secundario" @click="auth.abrirModal('login')">Iniciar sesión</button>
+          <button type="button" class="btn-secundario" @click="auth.abrirModal('login')">Iniciar sesión</button>
         </template>
 
         <p v-else-if="!mia?.compro" class="nota">
@@ -149,25 +149,25 @@ onMounted(cargar)
 
           <label class="campo">
             Comentario <small>Opcional</small>
-            <textarea v-model="comentario" rows="4" maxlength="1000" placeholder="Cuéntanos qué te pareció"></textarea>
+            <textarea v-model="comentario" class="input" rows="4" maxlength="1000" placeholder="Cuéntanos qué te pareció"></textarea>
             <small class="contador">{{ comentario.length }}/1000</small>
           </label>
 
           <div class="acciones">
-            <button type="submit" class="btn" :disabled="enviando">
+            <button type="submit" class="btn-lima" :disabled="enviando">
               {{ enviando ? 'Guardando…' : ya ? 'Actualizar reseña' : 'Publicar reseña' }}
             </button>
           </div>
         </form>
 
-        <p v-if="error" class="error" role="alert">{{ error }}</p>
-        <p v-if="aviso" class="ok" role="status">{{ aviso }}</p>
+        <p v-if="error" class="aviso error" role="alert">{{ error }}</p>
+        <p v-if="aviso" class="aviso ok" role="status">{{ aviso }}</p>
       </div>
 
       <p v-if="total === 0" class="nota">Aún no hay reseñas. ¡Sé el primero en opinar!</p>
 
       <ul v-else class="lista">
-        <li v-for="r in visibles" :key="r.id" class="resena">
+        <li v-for="(r, i) in visibles" :key="r.id" class="resena anim-subir" :style="{ '--i': i % 5 }">
           <div class="avatar" aria-hidden="true">{{ inicial(r.autor) }}</div>
           <div class="cuerpo">
             <div class="linea">
@@ -180,12 +180,12 @@ onMounted(cargar)
               <span class="fecha">{{ formatearFecha(r.creado) }}</span>
             </div>
             <p v-if="r.comentario" class="texto">{{ r.comentario }}</p>
-            <button v-if="r.esMia || esAdmin" type="button" class="borrar" @click="eliminar(r)">Eliminar</button>
+            <button v-if="r.esMia || esAdmin" type="button" class="borrar btn-texto peligro" @click="eliminar(r)">Eliminar</button>
           </div>
         </li>
       </ul>
 
-      <button v-if="total > mostrar" type="button" class="btn secundario" @click="mostrar += 5">
+      <button v-if="total > mostrar" type="button" class="btn-secundario" @click="mostrar += 5">
         Ver más reseñas
       </button>
     </template>
@@ -207,11 +207,6 @@ h3 {
   margin: 0 0 10px;
   font-size: 16px;
 }
-.nota {
-  color: var(--muted);
-  font-size: 13.5px;
-}
-
 .resumen {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
@@ -251,18 +246,20 @@ h3 {
   border-radius: 999px;
   overflow: hidden;
 }
-.llena {
+.pista .llena {
   display: block;
   height: 100%;
   background: #fbbf24;
+  animation: crecer 0.8s ease backwards;
+  transform-origin: left;
+}
+@keyframes crecer {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
 }
 
 .formulario {
   margin-bottom: 28px;
-  padding: 18px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
 }
 .formulario p {
   margin: 0 0 10px;
@@ -285,6 +282,7 @@ h3 {
 }
 .estrellas-input button.llena {
   color: #fbbf24;
+  animation: latido 0.3s ease;
 }
 .estrellas-input button:hover {
   transform: scale(1.12);
@@ -298,12 +296,6 @@ h3 {
   color: var(--muted);
 }
 .campo textarea {
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
   resize: vertical;
 }
 .contador {
@@ -311,33 +303,6 @@ h3 {
 }
 .acciones {
   margin-top: 12px;
-}
-.btn {
-  border: 0;
-  border-radius: 10px;
-  padding: 10px 20px;
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--lime-ink);
-  background: var(--lime);
-  cursor: pointer;
-}
-.btn:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-.btn.secundario {
-  color: var(--text);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-}
-.error {
-  color: #fca5a5;
-  font-size: 13.5px;
-}
-.ok {
-  color: var(--lime);
-  font-size: 13.5px;
 }
 
 .lista {
@@ -396,18 +361,7 @@ h3 {
 }
 .borrar {
   margin-top: 6px;
-  background: transparent;
-  border: 0;
-  padding: 0;
-  color: #fca5a5;
   font-size: 12.5px;
-  cursor: pointer;
-}
-
-button:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
 }
 
 @media (max-width: 640px) {

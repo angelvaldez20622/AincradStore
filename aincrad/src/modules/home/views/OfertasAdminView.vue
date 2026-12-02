@@ -197,13 +197,13 @@ onBeforeUnmount(liberarVista)
 </script>
 
 <template>
-  <main class="page">
+  <main class="pagina ancho-960">
     <div class="encabezado">
       <div>
-        <h1>Ofertas del día</h1>
+        <h1 class="titulo-pagina">Ofertas del día</h1>
         <p class="lead">Elige qué productos salen en el carrusel de cada día y con qué descuento.</p>
       </div>
-      <button type="button" class="btn" @click="abrirNueva">Nueva oferta</button>
+      <button type="button" class="btn-lima" @click="abrirNueva">Nueva oferta</button>
     </div>
 
     <p v-if="error && !formAbierto" class="aviso error" role="alert">{{ error }}</p>
@@ -230,8 +230,14 @@ onBeforeUnmount(liberarVista)
       No hay ofertas el {{ DIAS[diaActivo].toLowerCase() }}. Agrega la primera con "Nueva oferta".
     </p>
 
-    <ul v-else class="lista">
-      <li v-for="o in delDia" :key="o.id" class="item" :class="{ pausada: o.activo !== 1 }">
+    <ul v-else class="lista-limpia">
+      <li
+        v-for="(o, i) in delDia"
+        :key="o.id"
+        class="item caja tarjeta-viva anim-lado"
+        :class="{ pausada: o.activo !== 1 }"
+        :style="{ '--i': i }"
+      >
         <div class="miniatura">
           <img
             v-if="o.imagenUrl || o.productoImagen"
@@ -254,18 +260,18 @@ onBeforeUnmount(liberarVista)
         </div>
 
         <div class="acciones">
-          <button type="button" class="estado" :class="{ on: o.activo === 1 }" @click="alternarActiva(o)">
+          <button type="button" class="estado btn-secundario" :class="{ on: o.activo === 1 }" @click="alternarActiva(o)">
             {{ o.activo === 1 ? 'Activa' : 'Pausada' }}
           </button>
-          <button type="button" class="editar" @click="abrirEdicion(o)">Editar</button>
-          <button type="button" class="eliminar" @click="eliminar(o)">Eliminar</button>
+          <button type="button" class="btn-secundario" @click="abrirEdicion(o)">Editar</button>
+          <button type="button" class="btn-peligro" @click="eliminar(o)">Eliminar</button>
         </div>
       </li>
     </ul>
 
     <!-- Formulario -->
-    <div v-if="formAbierto" class="fondo" @click.self="cerrarFormulario">
-      <form class="panel" role="dialog" aria-label="Oferta" @submit.prevent="guardar">
+    <div v-if="formAbierto" class="modal-fondo" @click.self="cerrarFormulario">
+      <form class="panel modal-caja form-col" role="dialog" aria-label="Oferta" @submit.prevent="guardar">
         <h2>{{ editandoId ? 'Editar oferta' : 'Nueva oferta' }}</h2>
 
         <label>
@@ -312,7 +318,7 @@ onBeforeUnmount(liberarVista)
               {{ imagenFormulario ? 'Cambiar imagen' : 'Elegir imagen' }}
               <input type="file" accept="image/jpeg,image/png,image/webp" @change="alElegirArchivo" />
             </label>
-            <button v-if="imagenFormulario" type="button" class="quitar" @click="quitarImagenFormulario">Quitar imagen</button>
+            <button v-if="imagenFormulario" type="button" class="btn-texto peligro" @click="quitarImagenFormulario">Quitar imagen</button>
           </div>
           <small class="ayuda">JPG, PNG o WebP de 5 MB o menos. Funciona mejor en formato horizontal (2:1).</small>
         </div>
@@ -322,8 +328,8 @@ onBeforeUnmount(liberarVista)
         <p v-if="error" class="aviso error" role="alert">{{ error }}</p>
 
         <div class="pie">
-          <button type="button" class="cancelar" @click="cerrarFormulario">Cancelar</button>
-          <button type="submit" class="btn" :disabled="guardando">{{ guardando ? 'Guardando…' : 'Guardar' }}</button>
+          <button type="button" class="btn-texto" @click="cerrarFormulario">Cancelar</button>
+          <button type="submit" class="btn-lima" :disabled="guardando">{{ guardando ? 'Guardando…' : 'Guardar' }}</button>
         </div>
       </form>
     </div>
@@ -331,27 +337,24 @@ onBeforeUnmount(liberarVista)
 </template>
 
 <style scoped>
-.page { max-width: 960px; margin: 0 auto; padding: 28px 20px 64px; color: var(--text); }
 .encabezado { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
-h1 { margin: 0 0 4px; font-family: var(--font-display); font-size: clamp(26px, 3.5vw, 34px); }
+.titulo-pagina { margin: 0 0 4px; }
 .lead { margin: 0; color: var(--muted); font-size: 14px; }
-.btn { border: 0; border-radius: 10px; padding: 10px 18px; font-weight: 700; font-size: 14px; background: var(--lime); color: var(--lime-ink); cursor: pointer; }
-.btn:disabled { opacity: 0.6; cursor: wait; }
-
-.aviso { color: var(--muted); font-size: 14px; }
-.aviso.error { color: #fca5a5; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 10px; padding: 10px 12px; }
-.aviso.ok { color: var(--lime); }
 
 .dias { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-.dia { position: relative; display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-.dia:hover { color: var(--text); }
+.dia {
+  position: relative; display: inline-flex; align-items: center; gap: 8px;
+  background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 999px;
+  padding: 7px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+.dia:hover { color: var(--text); transform: translateY(-2px); }
 .dia.activo { background: var(--lime); color: var(--lime-ink); border-color: var(--lime); }
 .cuenta { background: rgba(0, 0, 0, 0.25); border-radius: 999px; padding: 1px 8px; font-size: 11px; }
 .hoy { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cyan); }
 .dia.activo .hoy { color: var(--lime-ink); }
 
-.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-.item { display: grid; grid-template-columns: 110px 1fr auto; gap: 16px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+.item { display: grid; grid-template-columns: 110px 1fr auto; gap: 16px; align-items: center; padding: 12px 16px; }
 .item.pausada { opacity: 0.6; }
 .miniatura { position: relative; display: grid; place-items: center; width: 110px; height: 70px; background: var(--bg); border-radius: 10px; overflow: hidden; font-size: 28px; }
 .miniatura img { width: 100%; height: 100%; object-fit: cover; }
@@ -362,17 +365,11 @@ h1 { margin: 0 0 4px; font-family: var(--font-display); font-size: clamp(26px, 3
 .meta s { margin-left: 4px; }
 .alerta { font-size: 12px; color: #fbbf24; }
 .acciones { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.estado, .editar, .eliminar { border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
-.estado { background: transparent; color: var(--muted); border: 1px solid var(--line); }
-.estado.on { color: var(--lime); border-color: rgba(190, 242, 100, 0.4); }
-.editar { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); }
-.eliminar { background: transparent; color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+.estado { background: transparent; color: var(--muted); }
+.estado.on { color: var(--lime); border-color: rgba(198, 243, 92, 0.4); }
 
-.fondo { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(3, 6, 14, 0.7); overflow-y: auto; }
-.panel { width: min(560px, 100%); display: flex; flex-direction: column; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+.panel { width: min(560px, 100%); padding: 22px; }
 .panel h2 { margin: 0; font-family: var(--font-display); font-size: 22px; }
-.panel label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
-.panel select, .panel input:not([type='checkbox']):not([type='file']) { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 14px; }
 .fila { display: grid; grid-template-columns: 1.4fr 1fr 0.8fr; gap: 10px; }
 .vista { margin: 0; font-size: 14px; }
 .vista strong { color: var(--lime); font-size: 18px; }
@@ -385,15 +382,18 @@ h1 { margin: 0 0 4px; font-family: var(--font-display); font-size: clamp(26px, 3
 .previa { display: grid; place-items: center; height: 160px; background: var(--bg); border: 1px dashed var(--line); border-radius: 12px; overflow: hidden; color: var(--muted); font-size: 13px; }
 .previa img { width: 100%; height: 100%; object-fit: cover; }
 .botones-imagen { display: flex; gap: 10px; align-items: center; }
-.subir { position: relative; display: inline-block; background: var(--surface-2); color: var(--text) !important; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.subir {
+  position: relative; display: inline-block; background: var(--surface-2); color: var(--text) !important;
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+.subir:hover { border-color: var(--lime); }
 .subir input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.quitar { background: transparent; border: 0; color: #fca5a5; font-size: 13px; cursor: pointer; }
 .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--text) !important; }
 
-.pie { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
-.cancelar { background: transparent; border: 0; color: var(--muted); font-size: 14px; cursor: pointer; }
-
-button:focus-visible, select:focus-visible, input:focus-visible, .subir:focus-within { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.pie { display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin-top: 4px; }
+.pie .btn-texto { font-size: 14px; }
+.subir:focus-within { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
 @media (max-width: 680px) {
   .item { grid-template-columns: 90px 1fr; }

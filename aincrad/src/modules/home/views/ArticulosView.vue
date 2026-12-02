@@ -41,10 +41,10 @@ onMounted(cargar)
 </script>
 
 <template>
-  <main class="page">
+  <main class="pagina ancho-900">
     <div class="encabezado">
-      <h1>{{ titulo }}</h1>
-      <RouterLink class="btn" :to="{ name: 'articulo-nuevo' }">Agregar artículo</RouterLink>
+      <h1 class="titulo-pagina">{{ titulo }}</h1>
+      <RouterLink class="btn-lima" :to="{ name: 'articulo-nuevo' }">Agregar artículo</RouterLink>
     </div>
 
     <p v-if="error" class="aviso error" role="alert">{{ error }}</p>
@@ -53,8 +53,8 @@ onMounted(cargar)
       Aún no tienes artículos. Agrega el primero con el botón de arriba.
     </p>
 
-    <ul v-else class="lista">
-      <li v-for="a in articulos" :key="a.id" class="item">
+    <ul v-else class="lista-limpia">
+      <li v-for="(a, i) in articulos" :key="a.id" class="item caja tarjeta-viva anim-subir" :style="{ '--i': i }">
         <div class="miniatura">
           <img v-if="a.imagenUrl" :src="imagenOptimizada(a.imagenUrl, 160)" :alt="a.nombre" loading="lazy" />
           <span v-else aria-hidden="true">🎮</span>
@@ -71,8 +71,8 @@ onMounted(cargar)
         </div>
 
         <div class="acciones">
-          <RouterLink class="editar" :to="{ name: 'articulo-editar', params: { id: a.id } }">Editar</RouterLink>
-          <button type="button" class="eliminar" @click="eliminar(a.id, a.nombre)">Eliminar</button>
+          <RouterLink class="btn-secundario" :to="{ name: 'articulo-editar', params: { id: a.id } }">Editar</RouterLink>
+          <button type="button" class="btn-peligro" @click="eliminar(a.id, a.nombre)">Eliminar</button>
         </div>
       </li>
     </ul>
@@ -80,11 +80,6 @@ onMounted(cargar)
 </template>
 
 <style scoped>
-.page {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 28px 20px 64px;
-}
 .encabezado {
   display: flex;
   justify-content: space-between;
@@ -92,48 +87,14 @@ onMounted(cargar)
   gap: 12px;
   margin-bottom: 20px;
 }
-h1 {
+.titulo-pagina {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(26px, 3.5vw, 34px);
-}
-.btn {
-  background: var(--lime);
-  color: var(--lime-ink);
-  border-radius: 10px;
-  padding: 10px 18px;
-  font-weight: 700;
-  font-size: 14px;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.aviso {
-  color: var(--muted);
-  font-size: 14px;
-}
-.aviso.error {
-  color: #fca5a5;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-radius: 10px;
-  padding: 10px 12px;
-}
-.lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
 }
 .item {
   display: grid;
   grid-template-columns: 72px 1fr auto;
   gap: 16px;
   align-items: center;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
   padding: 12px 16px;
 }
 .miniatura {
@@ -184,30 +145,6 @@ h1 {
 .acciones {
   display: flex;
   gap: 8px;
-}
-.editar,
-.eliminar {
-  border-radius: 8px;
-  padding: 8px 14px;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.editar {
-  background: var(--surface-2);
-  color: var(--text);
-  border: 1px solid var(--line);
-}
-.eliminar {
-  background: transparent;
-  color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.4);
-}
-.btn:focus-visible,
-.editar:focus-visible,
-.eliminar:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
 }
 
 @media (max-width: 640px) {

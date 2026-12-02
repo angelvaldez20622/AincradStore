@@ -223,14 +223,14 @@ async function guardar() {
 </script>
 
 <template>
-  <main class="page">
+  <main class="pagina ancho-760">
     <RouterLink class="volver" :to="{ name: 'mis-articulos' }">← Volver a los artículos</RouterLink>
-    <h1>{{ esEdicion ? 'Editar artículo' : 'Agregar artículo' }}</h1>
+    <h1 class="titulo-pagina">{{ esEdicion ? 'Editar artículo' : 'Agregar artículo' }}</h1>
 
     <p v-if="cargando" class="aviso">Cargando…</p>
     <p v-else-if="bloqueado" class="aviso error" role="alert">{{ error }}</p>
 
-    <form v-else novalidate @submit.prevent="guardar">
+    <form v-else class="form-col caja-lg anim-fade" novalidate @submit.prevent="guardar">
       <label>
         Nombre
         <input v-model="form.nombre" type="text" maxlength="150" />
@@ -305,7 +305,7 @@ async function guardar() {
         </p>
 
         <ul class="imagenes">
-          <li v-for="(img, i) in existentes" :key="img.id" class="tile">
+          <li v-for="(img, i) in existentes" :key="img.id" class="tile anim-emerger">
             <img :src="imagenOptimizada(img.url, 240)" alt="" />
             <span v-if="i === 0" class="etiqueta">Principal</span>
             <div class="tile-acciones">
@@ -314,7 +314,7 @@ async function guardar() {
             </div>
           </li>
 
-          <li v-for="(n, i) in nuevos" :key="n.vista" class="tile">
+          <li v-for="(n, i) in nuevos" :key="n.vista" class="tile anim-emerger">
             <img :src="n.vista" alt="" />
             <span v-if="existentes.length === 0 && i === 0" class="etiqueta">Principal</span>
             <span v-else class="etiqueta nueva">Nueva</span>
@@ -335,89 +335,18 @@ async function guardar() {
       <p v-if="error" class="aviso error" role="alert">{{ error }}</p>
 
       <div class="botones">
-        <button type="submit" class="btn" :disabled="guardando">
+        <button type="submit" class="btn-lima btn-grande" :disabled="guardando">
           {{ guardando ? 'Guardando…' : 'Guardar artículo' }}
         </button>
-        <RouterLink class="cancelar" :to="{ name: 'mis-articulos' }">Cancelar</RouterLink>
+        <RouterLink class="btn-texto" :to="{ name: 'mis-articulos' }">Cancelar</RouterLink>
       </div>
     </form>
   </main>
 </template>
 
 <style scoped>
-.page {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 24px 20px 64px;
-}
-.volver {
-  display: inline-block;
-  margin-bottom: 16px;
-  color: var(--muted);
-  font-size: 13.5px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.volver:hover {
-  color: var(--text);
-}
-h1 {
-  margin: 0 0 20px;
-  font-family: var(--font-display);
-  font-size: clamp(26px, 3.5vw, 34px);
-}
-.aviso {
-  color: var(--muted);
-  font-size: 14px;
-}
-.aviso.error {
-  color: #fca5a5;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-radius: 10px;
-  padding: 10px 12px;
-}
-
 form {
-  display: flex;
-  flex-direction: column;
   gap: 16px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 24px;
-}
-label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.ayuda {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--muted);
-}
-input[type='text'],
-input[type='number'],
-textarea,
-select {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 10px 12px;
-  color: var(--text);
-  font: inherit;
-  outline: none;
-}
-textarea {
-  resize: vertical;
-}
-input:focus,
-textarea:focus,
-select:focus {
-  border-color: var(--violet);
 }
 .fila {
   display: grid;
@@ -465,6 +394,11 @@ legend {
   border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.tile:hover {
+  border-color: var(--lime);
+  transform: translateY(-2px);
 }
 .tile img {
   width: 100%;
@@ -504,6 +438,10 @@ legend {
   font-weight: 600;
   background: var(--surface-2);
   color: var(--text);
+  transition: background 0.2s ease;
+}
+.tile-acciones button:hover {
+  background: var(--line);
 }
 .tile-acciones .quitar {
   color: #fca5a5;
@@ -536,30 +474,8 @@ legend {
   align-items: center;
   gap: 16px;
 }
-.btn {
-  border: 0;
-  border-radius: 10px;
-  padding: 12px 24px;
-  font-weight: 700;
-  background: var(--lime);
-  color: var(--lime-ink);
-}
-.btn:disabled {
-  background: #2a3652;
-  color: #7f8bab;
-  cursor: wait;
-}
-.cancelar {
-  color: var(--muted);
+.botones .btn-texto {
   font-size: 14px;
-  text-decoration: none;
-}
-.btn:focus-visible,
-.cancelar:focus-visible,
-.tile-acciones button:focus-visible,
-.volver:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
 }
 
 @media (max-width: 640px) {

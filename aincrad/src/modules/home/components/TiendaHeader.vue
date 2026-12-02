@@ -29,12 +29,14 @@ function buscar() {
 
       <form class="search" role="search" @submit.prevent="buscar">
         <input v-model="texto" type="search" placeholder="Buscar productos" aria-label="Buscar productos" />
-        <button type="submit" class="btn-search">Buscar</button>
+        <button type="submit" class="btn-lima">Buscar</button>
       </form>
 
       <UserMenu />
 
-      <button class="cart" type="button" @click="carrito.abrir()">Carrito {{ carrito.total }}</button>
+      <button class="cart btn-secundario" type="button" @click="carrito.abrir()">
+        Carrito <span :key="carrito.total" class="cuenta anim-rebote">{{ carrito.total }}</span>
+      </button>
     </div>
   </header>
 </template>
@@ -63,6 +65,10 @@ function buscar() {
   color: var(--text);
   text-decoration: none;
   white-space: nowrap;
+  transition: color 0.2s ease;
+}
+.brand:hover {
+  color: var(--lime);
 }
 
 .search {
@@ -73,6 +79,7 @@ function buscar() {
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 4px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .search input {
   flex: 1;
@@ -85,30 +92,20 @@ function buscar() {
 }
 .search:focus-within {
   border-color: var(--violet);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
 }
 .search input::placeholder {
   color: var(--muted);
 }
-.btn-search {
-  border: 0;
-  border-radius: 9px;
-  padding: 8px 18px;
-  font-weight: 700;
-  background: var(--lime);
-  color: var(--lime-ink);
-}
 
 .cart {
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 10px 16px;
+  font-size: 14px;
   font-weight: 600;
-  white-space: nowrap;
 }
-.cart:hover {
-  border-color: #33466f;
+.cuenta {
+  display: inline-block;
 }
 
 @media (max-width: 640px) {

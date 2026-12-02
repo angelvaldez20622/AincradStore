@@ -31,6 +31,7 @@ const tipo = computed(() => {
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
+  animation: aparecer 0.4s ease;
 }
 .ok { background: rgba(190, 242, 100, 0.15); color: var(--lime); }
 .proceso { background: rgba(34, 211, 238, 0.15); color: var(--cyan); }

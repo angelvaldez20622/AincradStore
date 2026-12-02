@@ -11,7 +11,11 @@ onMounted(() => auth.cargarSesion()) // restaura la sesión si ya había una
 
 <template>
   <TiendaHeader />
-  <RouterView />
+  <RouterView v-slot="{ Component }">
+    <Transition name="pagina" mode="out-in">
+      <component :is="Component" />
+    </Transition>
+  </RouterView>
   <CarritoLateral />
   <AuthModal />
 </template>

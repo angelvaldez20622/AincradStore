@@ -70,7 +70,7 @@ onUnmounted(() => {
 <template>
   <section
     v-if="ofertas.length"
-    class="ofertas"
+    class="ofertas anim-subir"
     aria-label="Oferta del día"
     @mouseenter="pausado = true"
     @mouseleave="pausado = false"
@@ -134,7 +134,7 @@ onUnmounted(() => {
             <p v-if="p.stock <= 5" class="poco">Últimas {{ p.stock }} piezas</p>
 
             <div class="acciones">
-              <button type="button" class="btn" :disabled="p.stock <= 0" @click="carrito.agregar(p)">
+              <button type="button" class="btn-lima btn-grande" :disabled="p.stock <= 0" @click="carrito.agregar(p)">
                 Agregar al carrito
               </button>
               <RouterLink class="ver" :to="{ name: 'producto', params: { id: p.id } }">Ver detalle</RouterLink>
@@ -190,10 +190,6 @@ onUnmounted(() => {
 }
 .eyebrow {
   margin: 0 0 4px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--lime);
 }
 h2 {
@@ -264,6 +260,7 @@ h2 {
   height: 120px;
 }
 .descuento {
+  animation: latido 2s ease-in-out infinite;
   position: absolute;
   top: 8px;
   left: 8px;
@@ -324,23 +321,6 @@ h3 {
   margin-top: 12px;
   flex-wrap: wrap;
 }
-.btn {
-  border: 0;
-  border-radius: 12px;
-  padding: 12px 22px;
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--lime-ink);
-  background: var(--lime);
-}
-.btn:hover:not(:disabled) {
-  filter: brightness(1.08);
-}
-.btn:disabled {
-  background: #2a3652;
-  color: #7f8bab;
-  cursor: not-allowed;
-}
 .ver {
   color: var(--cyan);
   font-size: 14px;
@@ -365,8 +345,13 @@ h3 {
   font-size: 22px;
   line-height: 1;
 }
+.flecha {
+  transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
 .flecha:hover {
   border-color: var(--lime);
+  background: var(--surface-2);
+  transform: translateY(-50%) scale(1.1);
 }
 .flecha.izq {
   left: 6px;
@@ -393,14 +378,6 @@ h3 {
 .puntos button.activo {
   width: 26px;
   background: var(--lime);
-}
-
-.btn:focus-visible,
-.ver:focus-visible,
-.flecha:focus-visible,
-.puntos button:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
 }
 
 @media (max-width: 760px) {

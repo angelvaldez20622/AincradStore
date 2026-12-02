@@ -50,7 +50,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <main class="page">
+  <main class="pagina">
     <OfertasDia v-if="!buscar" />
 
     <nav class="tabs" aria-label="Categorías">
@@ -77,52 +77,30 @@ onMounted(async () => {
       No encontramos coincidencias. Mira lo que más se está vendiendo:
     </p>
     <p v-if="error" class="aviso error" role="alert">{{ error }}</p>
-    <p v-else-if="cargando" class="aviso">Cargando productos…</p>
+    <p v-else-if="cargando" class="aviso" role="status">Cargando productos…</p>
 
-    <section v-if="!error" class="grid" aria-live="polite">
-      <ProductCard v-for="p in productos" :key="p.id" :producto="p" @agregar="carrito.agregar($event)" />
+    <!-- Mientras cargan, se muestran tarjetas "fantasma" en lugar de una página vacía -->
+    <section v-if="cargando && !error" class="grid" aria-hidden="true">
+      <div v-for="n in 8" :key="n" class="skeleton skeleton-card"></div>
+    </section>
+
+    <section v-else-if="!error" class="grid" aria-live="polite">
+      <ProductCard
+        v-for="(p, i) in productos"
+        :key="p.id"
+        :producto="p"
+        :indice="i % 8"
+        @agregar="carrito.agregar($event)"
+      />
     </section>
   </main>
 </template>
 
 <style scoped>
-.page {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px 20px 64px;
-}
-
 .tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
   margin-bottom: 28px;
 }
-.tab {
-  background: transparent;
-  color: var(--muted);
-  border: 0;
-  border-radius: 999px;
-  padding: 7px 16px;
-  font-size: 13.5px;
-  font-weight: 600;
-}
-.tab:hover {
-  color: var(--text);
-}
-.tab.active {
-  background: var(--lime);
-  color: var(--lime-ink);
-}
 
-.eyebrow {
-  margin: 0 0 8px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--cyan);
-}
 h1 {
   margin: 0 0 8px;
   font-family: var(--font-display);
@@ -133,19 +111,6 @@ h1 {
   margin: 0 0 24px;
   color: var(--muted);
   font-size: 14px;
-}
-
-.aviso {
-  margin: 0 0 16px;
-  color: var(--muted);
-  font-size: 14px;
-}
-.aviso.error {
-  color: #fca5a5;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-radius: 10px;
-  padding: 12px 14px;
 }
 
 .grid {

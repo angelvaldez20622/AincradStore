@@ -5,7 +5,7 @@ import { imagenOptimizada } from '@/utils/imagenes'
 import { mxn, enOferta, precioFinal } from '@/utils/utils'
 import Estrellas from '@/modules/home/components/Estrellas.vue'
 
-const props = defineProps<{ producto: Producto }>()
+const props = defineProps<{ producto: Producto; indice?: number }>()
 const emit = defineEmits<{ agregar: [producto: Producto] }>()
 
 const claseCondicion = computed(() => props.producto.condicion.toLowerCase())
@@ -13,7 +13,7 @@ const agotado = computed(() => props.producto.stock <= 0)
 </script>
 
 <template>
-  <article class="card">
+  <article class="card anim-subir" :style="{ '--i': indice ?? 0 }">
     <div class="media">
       <img
         v-if="producto.imagenUrl"
@@ -56,7 +56,7 @@ const agotado = computed(() => props.producto.stock <= 0)
         <strong v-else>{{ mxn.format(producto.precio) }}</strong>
       </div>
 
-      <button class="btn" :disabled="agotado" @click="emit('agregar', producto)">
+      <button class="btn-lima btn-bloque" :disabled="agotado" @click="emit('agregar', producto)">
         {{ agotado ? 'Agotado' : 'Agregar al carrito' }}
       </button>
     </div>
@@ -67,25 +67,25 @@ const agotado = computed(() => props.producto.stock <= 0)
 /* ---------- Tarjeta ---------- */
 .card {
   position: relative;            /* mantiene el enlace invisible dentro de su tarjeta */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
   transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-  animation: entrar 0.5s ease backwards;
 }
 .card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 14px 30px rgba(200, 242, 90, 0.15);
-  border-color: rgba(200, 242, 90, 0.5);
-}
-@keyframes entrar {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
+  box-shadow: 0 14px 30px rgba(198, 243, 92, 0.15);
+  border-color: rgba(198, 243, 92, 0.5);
 }
 
 /* ---------- Imagen ---------- */
 .media {
   position: relative;
-  height: 220px;                 /* ya cabe la imagen completa */
+  height: 220px;
   overflow: hidden;              /* nada se sale de este espacio */
-  border-radius: 14px 14px 0 0;
   margin-bottom: 14px;
   display: grid;
   place-items: center;
@@ -99,7 +99,7 @@ const agotado = computed(() => props.producto.stock <= 0)
   box-sizing: border-box;
   padding: 18px 22px;
   background: #fff;
-  border-bottom: 3px solid #c8f25a;
+  border-bottom: 3px solid var(--lime);
   transition: transform 0.35s ease;
 }
 /* el producto "crece" dentro de su recuadro sin mover el texto */
@@ -125,10 +125,6 @@ const agotado = computed(() => props.producto.stock <= 0)
   letter-spacing: 0.04em;
   animation: latido 2s ease-in-out infinite;
 }
-@keyframes latido {
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.08); }
-}
 
 /* ---------- Contenido ---------- */
 .body {
@@ -137,32 +133,9 @@ const agotado = computed(() => props.producto.stock <= 0)
   flex: 1;
   padding: 0 16px 16px;
 }
-
 .badge {
   align-self: flex-start;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid transparent;
   margin-bottom: 10px;
-}
-.badge.original {
-  color: #5eead4;
-  background: rgba(20, 184, 166, 0.14);
-  border-color: rgba(20, 184, 166, 0.35);
-}
-.badge.reconstruido {
-  color: #fbbf24;
-  background: rgba(245, 158, 11, 0.14);
-  border-color: rgba(245, 158, 11, 0.35);
-}
-.badge.nuevo {
-  color: #7dd3fc;
-  background: rgba(56, 189, 248, 0.14);
-  border-color: rgba(56, 189, 248, 0.35);
 }
 
 /* Nombre del producto: grande y llamativo */
@@ -177,7 +150,7 @@ h3 {
   transition: color 0.2s ease;
 }
 .card:hover h3 {
-  color: #c8f25a;
+  color: var(--lime);
 }
 
 .desc {
@@ -221,39 +194,12 @@ h3 {
   color: var(--muted);
 }
 
-/* ---------- Botón ---------- */
-.btn {
-  position: relative;
+/* El botón queda por encima del enlace que cubre toda la tarjeta */
+.btn-lima {
   z-index: 1;
-  width: 100%;
-  border: 0;
-  border-radius: 10px;
-  padding: 10px 14px;
-  font-weight: 700;
-  font-size: 13.5px;
-  color: var(--lime-ink);
-  background: var(--lime);
-  transition: filter 0.15s ease, transform 0.15s ease, box-shadow 0.2s ease;
-}
-.btn:hover:not(:disabled) {
-  filter: brightness(1.08);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(200, 242, 90, 0.35);
-}
-.btn:active:not(:disabled) {
-  transform: scale(0.97);
-}
-.btn:disabled {
-  background: #2a3652;
-  color: #7f8bab;
-  cursor: not-allowed;
-}
-.btn:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
 }
 
-
+/* ---------- Enlace que cubre toda la tarjeta ---------- */
 .enlace {
   color: inherit;
   text-decoration: none;

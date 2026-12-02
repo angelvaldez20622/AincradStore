@@ -39,8 +39,8 @@ watch(
 </script>
 
 <template>
-  <main class="page">
-    <h1>Configuración</h1>
+  <main class="pagina ancho-800">
+    <h1 class="titulo-pagina">Configuración</h1>
 
     <nav class="tabs" aria-label="Secciones de la cuenta">
       <button type="button" class="tab" :class="{ active: seccion === 'cuenta' }" @click="seccion = 'cuenta'">
@@ -51,7 +51,7 @@ watch(
       </button>
     </nav>
 
-    <section v-if="seccion === 'cuenta'" class="tarjeta">
+    <section v-if="seccion === 'cuenta'" class="caja-lg anim-fade">
       <p v-if="!auth.usuario" class="vacio">Cargando tu cuenta…</p>
       <dl v-else class="datos">
         <dt>Nombre</dt>
@@ -63,19 +63,19 @@ watch(
       </dl>
     </section>
 
-    <section v-else class="tarjeta">
+    <section v-else class="caja-lg anim-fade">
       <p v-if="cargando" class="vacio">Cargando tus compras…</p>
-      <p v-else-if="error" class="error">{{ error }}</p>
+      <p v-else-if="error" class="texto-error">{{ error }}</p>
 
       <div v-else-if="compras.length === 0" class="vacio">
         <p><strong>Aún no tienes compras</strong></p>
         <p>Cuando completes un pedido con tu sesión iniciada, aparecerá aquí.</p>
-        <RouterLink class="btn" :to="{ name: 'home' }">Ir a la tienda</RouterLink>
+        <RouterLink class="btn-lima" :to="{ name: 'home' }">Ir a la tienda</RouterLink>
       </div>
 
-      <ul v-else class="compras">
-        <li v-for="c in compras" :key="c.numero">
-          <RouterLink class="compra" :to="{ name: 'pedido', params: { numero: c.numero } }">
+      <ul v-else class="compras lista-limpia">
+        <li v-for="(c, i) in compras" :key="c.numero" class="anim-lado" :style="{ '--i': i }">
+          <RouterLink class="compra tarjeta-viva" :to="{ name: 'pedido', params: { numero: c.numero } }">
             <div class="arriba">
               <strong>{{ c.numero }}</strong>
               <EstadoPedido :estado="c.estado" />
@@ -94,49 +94,6 @@ watch(
 </template>
 
 <style scoped>
-.page {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 28px 20px 64px;
-}
-h1 {
-  margin: 0 0 20px;
-  font-family: var(--font-display);
-  font-size: clamp(26px, 3.5vw, 34px);
-}
-.tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-.tab {
-  background: transparent;
-  color: var(--muted);
-  border: 0;
-  border-radius: 999px;
-  padding: 7px 16px;
-  font-size: 13.5px;
-  font-weight: 600;
-}
-.tab:hover {
-  color: var(--text);
-}
-.tab.active {
-  background: var(--lime);
-  color: var(--lime-ink);
-}
-.tab:focus-visible,
-.btn:focus-visible,
-.compra:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
-}
-.tarjeta {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 24px;
-}
 .datos {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -152,42 +109,20 @@ h1 {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.vacio {
-  text-align: center;
-  color: var(--muted);
-  padding: 16px 0;
-}
 .vacio p {
   margin: 0 0 6px;
 }
 .vacio strong {
   color: var(--text);
 }
-.error {
-  color: #fca5a5;
+.vacio .btn-lima {
+  margin-top: 14px;
+}
+.texto-error {
   text-align: center;
   margin: 0;
 }
-.btn {
-  display: inline-block;
-  margin-top: 14px;
-  background: var(--lime);
-  color: var(--lime-ink);
-  border-radius: 10px;
-  padding: 10px 18px;
-  font-weight: 700;
-  font-size: 14px;
-  text-decoration: none;
-}
 
-.compras {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
 .compra {
   display: block;
   padding: 14px 16px;
@@ -196,9 +131,6 @@ h1 {
   background: var(--surface-2);
   color: var(--text);
   text-decoration: none;
-}
-.compra:hover {
-  border-color: var(--violet);
 }
 .arriba {
   display: flex;

@@ -5,11 +5,11 @@ const carrito = useCarritoStore()
 </script>
 
 <template>
-  <div v-if="carrito.avisos.length" class="avisos" role="alert">
+  <div v-if="carrito.avisos.length" class="avisos anim-emerger" role="alert">
     <ul>
       <li v-for="(aviso, i) in carrito.avisos" :key="i">{{ aviso }}</li>
     </ul>
-    <button type="button" @click="carrito.descartarAvisos()">Entendido</button>
+    <button type="button" class="btn-texto" @click="carrito.descartarAvisos()">Entendido</button>
   </div>
 </template>
 
@@ -26,10 +26,7 @@ const carrito = useCarritoStore()
   margin: 0 0 8px;
   padding-left: 18px;
 }
-.avisos button {
-  background: transparent;
-  border: 0;
-  padding: 0;
+.avisos .btn-texto {
   color: #fbbf24;
   font-weight: 700;
   font-size: 12px;

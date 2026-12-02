@@ -140,33 +140,33 @@ async function confirmar() {
 </script>
 
 <template>
-  <section class="checkout">
-    <h1>Finalizar compra</h1>
+  <section class="checkout pagina ancho-1100">
+    <h1 class="titulo-pagina">Finalizar compra</h1>
     <p v-if="!carrito.items.length" class="vacio">Tu carrito está vacío.</p>
 
     <div v-else class="grid">
       <div class="col">
         <AvisosCarrito class="avisos-checkout" />
 
-        <div class="bloque">
+        <div class="bloque caja anim-subir" style="--i: 0">
           <h2>1. Datos de envío</h2>
           <p class="nota">
             {{ auth.autenticado
               ? 'Guardamos tu teléfono y dirección en tu cuenta para tu próxima compra.'
               : 'Puedes comprar como invitado. Recordamos tus datos en este navegador; si inicias sesión, el pedido queda en tu cuenta.' }}
           </p>
-          <input v-model="f.correo" type="email" placeholder="Correo" @blur="cotizar" />
-          <input v-model="f.nombre" placeholder="Nombre completo" />
-          <input v-model="f.telefono" placeholder="Teléfono / WhatsApp" />
-          <input v-model="f.direccion" placeholder="Calle y número" />
+          <input class="input" v-model="f.correo" type="email" placeholder="Correo" @blur="cotizar" />
+          <input class="input" v-model="f.nombre" placeholder="Nombre completo" />
+          <input class="input" v-model="f.telefono" placeholder="Teléfono / WhatsApp" />
+          <input class="input" v-model="f.direccion" placeholder="Calle y número" />
           <div class="fila">
-            <input v-model="f.ciudad" placeholder="Ciudad" />
-            <input v-model="f.estadoEnvio" placeholder="Estado" />
-            <input v-model="f.cp" placeholder="C.P." />
+            <input class="input" v-model="f.ciudad" placeholder="Ciudad" />
+            <input class="input" v-model="f.estadoEnvio" placeholder="Estado" />
+            <input class="input" v-model="f.cp" placeholder="C.P." />
           </div>
         </div>
 
-        <div class="bloque">
+        <div class="bloque caja anim-subir" style="--i: 1">
           <h2>2. Método de envío</h2>
           <label v-for="o in opcionesEnvio" :key="o.id" class="opcion">
             <input v-model="f.metodoEnvio" type="radio" :value="o.id" />
@@ -177,7 +177,7 @@ async function confirmar() {
           </label>
         </div>
 
-        <div class="bloque">
+        <div class="bloque caja anim-subir" style="--i: 2">
           <h2>3. Pago</h2>
           <label v-for="o in opcionesPago" :key="o.id" class="opcion">
             <input v-model="f.metodoPago" type="radio" :value="o.id" />
@@ -192,7 +192,7 @@ async function confirmar() {
         </div>
       </div>
 
-      <aside class="resumen">
+      <aside class="resumen caja anim-subir" style="--i: 1">
         <h2>Resumen</h2>
         <div v-for="i in carrito.items" :key="i.producto.id" class="linea">
           <span>
@@ -204,15 +204,15 @@ async function confirmar() {
 
         <div class="cupon">
           <template v-if="!cot?.cupon">
-            <input v-model="cuponTexto" placeholder="Cupón de descuento" @keyup.enter="aplicarCupon" />
-            <button type="button" @click="aplicarCupon">Aplicar</button>
+            <input class="input" v-model="cuponTexto" placeholder="Cupón de descuento" @keyup.enter="aplicarCupon" />
+            <button type="button" class="btn-secundario" @click="aplicarCupon">Aplicar</button>
           </template>
           <p v-else class="ok">
             Cupón {{ cot.cupon }} aplicado
-            <button type="button" class="link" @click="quitarCupon">Quitar</button>
+            <button type="button" class="btn-texto peligro" @click="quitarCupon">Quitar</button>
           </p>
         </div>
-        <p v-if="cuponActivo && cot && !cot.cupon && cot.mensaje" class="error">{{ cot.mensaje }}</p>
+        <p v-if="cuponActivo && cot && !cot.cupon && cot.mensaje" class="texto-error">{{ cot.mensaje }}</p>
         <p class="nota">Los cupones descuentan solo sobre el precio normal de productos sin oferta.</p>
 
         <template v-if="cot">
@@ -233,8 +233,8 @@ async function confirmar() {
         </template>
 
         <label class="aviso"><input v-model="f.aviso" type="checkbox" /> He leído el Aviso de Privacidad</label>
-        <p v-if="error" class="error">{{ error }}</p>
-        <button class="btn" :disabled="enviando || !cot" @click="confirmar">
+        <p v-if="error" class="texto-error">{{ error }}</p>
+        <button class="btn-lima btn-bloque btn-grande" :disabled="enviando || !cot" @click="confirmar">
           {{ enviando ? 'Creando pedido…' : 'Confirmar pedido' }}
         </button>
       </aside>
@@ -243,31 +243,29 @@ async function confirmar() {
 </template>
 
 <style scoped>
-.checkout { max-width: 1100px; margin: 0 auto; padding: 24px 16px; color: var(--text); }
+.checkout { color: var(--text); }
 .grid { display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; }
-.bloque, .resumen { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
-.bloque input:not([type='radio']) {
-  width: 100%; margin: 6px 0; padding: 10px 12px; border-radius: 8px;
-  border: 1px solid var(--line); background: var(--bg); color: inherit; box-sizing: border-box;
-}
+.bloque, .resumen { margin-bottom: 16px; }
+.bloque input.input { margin: 6px 0; }
 .fila { display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 8px; }
-.opcion { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; margin: 6px 0; cursor: pointer; }
+.opcion {
+  display: flex; align-items: center; gap: 10px; padding: 10px; margin: 6px 0;
+  border: 1px solid var(--line); border-radius: 10px; cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+}
+.opcion:hover { border-color: var(--violet); background: rgba(124, 58, 237, 0.08); transform: translateX(3px); }
 .opcion span { flex: 1; display: flex; flex-direction: column; }
-.opcion small, .nota { color: var(--muted); font-size: 12px; }
+.opcion small { color: var(--muted); font-size: 12px; }
 .opcion em { font-style: normal; font-weight: 700; text-align: right; }
 .linea { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 14px; }
 .linea .oferta { margin-left: 6px; color: var(--lime); font-size: 11px; }
 .desc { color: var(--lime); }
 .total { font-weight: 700; font-size: 18px; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 12px; }
 .cupon { display: flex; gap: 8px; margin: 12px 0 4px; }
-.cupon input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: inherit; text-transform: uppercase; }
-.cupon button { border: 1px solid var(--line); background: var(--surface-2); color: var(--text); border-radius: 8px; padding: 0 12px; }
+.cupon input { flex: 1; width: auto; text-transform: uppercase; }
 .ok { color: var(--lime); font-size: 14px; margin: 0; }
-.link { background: transparent; border: 0; color: var(--muted); text-decoration: underline; margin-left: 8px; }
+.btn-texto { margin-left: 8px; text-decoration: underline; }
 .aviso { display: block; margin: 12px 0; font-size: 13px; }
-.error { color: #ff6b6b; font-size: 14px; }
-.btn { width: 100%; padding: 12px; border: 0; border-radius: 10px; background: var(--lime); color: var(--lime-ink); font-weight: 700; cursor: pointer; }
-.btn:disabled { opacity: 0.6; cursor: wait; }
 .avisos-checkout :deep(.avisos) { margin: 0 0 16px; }
 @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
 </style>

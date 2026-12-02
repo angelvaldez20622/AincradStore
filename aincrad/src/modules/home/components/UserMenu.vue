@@ -53,7 +53,7 @@ watch(() => route.fullPath, cerrar)
       <span class="caret" aria-hidden="true">▾</span>
     </button>
 
-    <div v-if="abierto" class="panel" role="menu">
+    <div v-if="abierto" class="panel anim-emerger" role="menu">
       <template v-if="auth.autenticado">
         <div class="cabecera">
           <strong>{{ auth.usuario?.nombre }}</strong>
@@ -126,11 +126,6 @@ watch(() => route.fullPath, cerrar)
   background: var(--surface);
   border-color: var(--line);
 }
-.disparador:focus-visible,
-.item:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
-}
 .avatar {
   display: grid;
   place-items: center;
@@ -168,6 +163,7 @@ watch(() => route.fullPath, cerrar)
   border: 1px solid var(--line);
   border-radius: 14px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  transform-origin: top right;
 }
 .cabecera {
   display: flex;
@@ -212,8 +208,12 @@ watch(() => route.fullPath, cerrar)
   font-size: 14px;
   text-decoration: none;
 }
+.item {
+  transition: background 0.15s ease, padding-left 0.15s ease;
+}
 .item:hover {
   background: var(--surface-2);
+  padding-left: 16px;
 }
 .salir {
   color: #fca5a5;
