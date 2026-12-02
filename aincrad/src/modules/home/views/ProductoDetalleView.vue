@@ -404,25 +404,35 @@ h1 {
   font-weight: 700;
 }
 .btn {
-  flex: 1;
+  position: relative;
+  z-index: 1;
+  width: 100%;
   border: 0;
-  border-radius: 12px;
-  padding: 12px 20px;
+  border-radius: 10px;
+  padding: 10px 14px;
   font-weight: 700;
-  font-size: 15px;
+  font-size: 13.5px;
   color: var(--lime-ink);
   background: var(--lime);
-  transition: filter 0.15s ease;
+  transition: filter 0.15s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
 .btn:hover:not(:disabled) {
   filter: brightness(1.08);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(200, 242, 90, 0.35);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 .btn:disabled {
   background: #2a3652;
   color: #7f8bab;
   cursor: not-allowed;
 }
-.btn:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
 .cantidad button:focus-visible,
 .volver:focus-visible {
   outline: 2px solid var(--cyan);
