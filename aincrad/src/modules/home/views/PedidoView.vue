@@ -33,8 +33,9 @@ async function pagarSimulado() {
 onMounted(async () => {
   await cargar()
   // Solo se vacía el carrito cuando se llega recién del checkout (viene con el correo en la URL)
-  if (pedido.value && route.query.correo) carrito.vaciar()
+  if (pedido.value && route.query.correo && route.query.origen !== 'correo') carrito.vaciar()
 })
+
 </script>
 
 <template>
@@ -42,7 +43,7 @@ onMounted(async () => {
     <p v-if="error" class="texto-error">{{ error }}</p>
 
     <template v-if="pedido">
-      <h1 class="titulo-pagina">{{ route.query.correo ? '¡Gracias por tu compra!' : 'Tu pedido' }}</h1>
+      <h1 class="titulo-pagina">{{ route.query.correo && route.query.origen !== 'correo' ? '¡Gracias por tu compra!' : 'Tu pedido' }}</h1>
       <p>Pedido <b>{{ pedido.numero }}</b> · <EstadoPedido :estado="pedido.estado" /></p>
 
       <p v-if="auth.autenticado && pedido.idUsuario !== null" class="nota">
