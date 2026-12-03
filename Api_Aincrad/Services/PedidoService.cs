@@ -66,16 +66,28 @@ public class PedidoService
 
     // Manda el correo sin hacer esperar al cliente. Si algo falla, la compra no se ve afectada.
     private async Task NotificarEnSegundoPlano(string numero, bool pagado)
+{
+    try
     {
-        try
+        Pedido pedido = await _repo.Obtener(numero);
+        if (pedido == null)
         {
-            var pedido = await _repo.Obtener(numero);
-            if (pedido == null) return;
-            _ = Task.Run(() => pagado ? _correo.PagoConfirmado(pedido) : _correo.PedidoRecibido(pedido));
+            return;
         }
-        catch
+
+        Task tarea;
+        if (pagado)
         {
-            // el correo nunca debe impedir una compra
+            tarea = Task.Run(() => _correo.PagoConfirmado(pedido));
+        }
+        else
+        {
+            tarea = Task.Run(() => _correo.PedidoRecibido(pedido));
         }
     }
+    catch
+    {
+        // el correo nunca debe impedir una compra
+    }
+}
 }
