@@ -49,6 +49,7 @@ builder.Services.AddScoped<ImagenService>();
 builder.Services.AddScoped<PedidoService>();
 builder.Services.AddScoped<OfertaService>();
 builder.Services.AddScoped<ResenaService>();
+builder.Services.AddSingleton<CorreoService>();
 
 var app = builder.Build();
 

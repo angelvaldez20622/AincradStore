@@ -6,7 +6,13 @@ namespace Api_Aincrad.Services;
 public class PedidoService
 {
     private readonly PedidoRepository _repo;
-    public PedidoService(PedidoRepository repo) { _repo = repo; }
+    private readonly CorreoService _correo;
+
+    public PedidoService(PedidoRepository repo, CorreoService correo)
+    {
+        _repo = repo;
+        _correo = correo;
+    }
 
     private static readonly string[] Envios = { "estandar", "express", "recoger" };
     private static readonly string[] Pagos = { "tarjeta", "mercadopago", "paypal", "transferencia" };
@@ -27,7 +33,7 @@ public class PedidoService
         return _repo.Cotizar(idUsuario, c);
     }
 
-    public Task<string> Crear(int? idUsuario, PedidoCrear p)
+    public async Task<string> Crear(int? idUsuario, PedidoCrear p)
     {
         if (!Envios.Contains(p.MetodoEnvio) || !Pagos.Contains(p.MetodoPago))
             throw new ArgumentException("Método de envío o pago no válido");
@@ -35,7 +41,10 @@ public class PedidoService
             throw new ArgumentException("Correo no válido");
         if (p.Cupon is { Length: > 30 }) throw new ArgumentException("Cupón no válido");
         ValidarLineas(p.Items);
-        return _repo.Crear(idUsuario, p);
+
+        var numero = await _repo.Crear(idUsuario, p);
+        await NotificarEnSegundoPlano(numero, false);
+        return numero;
     }
 
     public Task<Pedido?> Obtener(string numero) => _repo.Obtener(numero);
@@ -52,5 +61,21 @@ public class PedidoService
         if (pedido.MetodoPago == "transferencia")
             throw new ArgumentException("Las transferencias se confirman al recibir el depósito");
         await _repo.Pagar(numero, $"SIM-{Guid.NewGuid().ToString("N")[..10].ToUpper()}");
+        await NotificarEnSegundoPlano(numero, true);
+    }
+
+    // Manda el correo sin hacer esperar al cliente. Si algo falla, la compra no se ve afectada.
+    private async Task NotificarEnSegundoPlano(string numero, bool pagado)
+    {
+        try
+        {
+            var pedido = await _repo.Obtener(numero);
+            if (pedido == null) return;
+            _ = Task.Run(() => pagado ? _correo.PagoConfirmado(pedido) : _correo.PedidoRecibido(pedido));
+        }
+        catch
+        {
+            // el correo nunca debe impedir una compra
+        }
     }
 }
